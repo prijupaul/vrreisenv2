@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VRReisen – Boutique Travel Experiences</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Nunito:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --olive:#4A5E2A;
+  --olive-mid:#5C7A32;
+  --olive-light:#7A9B42;
+  --leaf:#3D5C1A;
+  --sky:#7BC4D8;
+  --sky-light:#B8E0EC;
+  --sky-pale:#EAF6FA;
+  --brown:#3A2E1A;
+  --brown-mid:#5C4A2A;
+  --cream:#F7F4EC;
+  --sand:#EDE6D3;
+  --warm-white:#FDFAF3;
+  --muted:#7A7060;
+  --text:#2C2416;
+  --radius:16px;
+  --ease:0.35s cubic-bezier(0.4,0,0.2,1);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--text);line-height:1.65;overflow-x:hidden}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:70px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;background:rgba(247,244,236,0.93);backdrop-filter:blur(10px);border-bottom:1.5px solid rgba(74,94,42,0.12)}
+.logo-img{height:46px;width:auto;display:block}
+.nav-links{display:flex;gap:1.75rem;list-style:none;align-items:center}
+.nav-links a{text-decoration:none;color:var(--brown-mid);font-size:0.85rem;font-weight:600;letter-spacing:0.04em;transition:color var(--ease)}
+.nav-links a:hover{color:var(--olive)}
+.nav-cta{background:var(--olive);color:#fff!important;padding:0.45rem 1.2rem;border-radius:50px;transition:background var(--ease)!important}
+.nav-cta:hover{background:var(--leaf)!important}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:80px 5% 4rem;position:relative;background:linear-gradient(175deg,#2B4016 0%,#3D5C1A 45%,#4A6E20 75%,#2e4a14 100%);overflow:hidden}
+.hero-leaves{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hero-leaves svg{width:100%;height:100%;opacity:0.07}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(123,196,216,0.18);border:1px solid rgba(123,196,216,0.4);border-radius:50px;padding:0.4rem 1.1rem;margin-bottom:1.75rem;opacity:0;animation:rise 0.8s 0.2s forwards}
+.hero-badge span{font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--sky-light);font-weight:600}
+.hero h1{font-family:'Caveat',cursive;font-size:clamp(3.2rem,8vw,6.5rem);font-weight:700;color:#fff;line-height:1.05;margin-bottom:1.25rem;opacity:0;animation:rise 0.9s 0.35s forwards}
+.hero h1 em{color:var(--sky-light);font-style:italic}
+.hero p{font-size:1.05rem;color:rgba(255,255,255,0.72);max-width:500px;line-height:1.7;margin-bottom:2.5rem;opacity:0;animation:rise 0.9s 0.5s forwards;font-weight:300}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;opacity:0;animation:rise 0.9s 0.65s forwards}
+.btn-sky{background:var(--sky);color:var(--brown);padding:0.85rem 2rem;border-radius:50px;text-decoration:none;font-size:0.9rem;font-weight:700;transition:all var(--ease)}
+.btn-sky:hover{background:var(--sky-light);transform:translateY(-3px)}
+.btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.45);padding:0.85rem 2rem;border-radius:50px;text-decoration:none;font-size:0.9rem;font-weight:600;transition:all var(--ease)}
+.btn-ghost:hover{border-color:var(--sky-light);color:var(--sky-light)}
+.hero-scroll{position:absolute;bottom:1.75rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.hero-scroll p{font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.4);font-family:'Nunito',sans-serif}
+.scroll-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.3);animation:bounce 1.8s infinite}
+.scroll-dot:nth-child(3){animation-delay:0.2s}.scroll-dot:nth-child(4){animation-delay:0.4s}
+
+/* ── SECTION BASE ── */
+section{padding:5.5rem 5%}
+.tag{display:inline-block;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--olive);background:rgba(74,94,42,0.1);border-radius:50px;padding:4px 14px;margin-bottom:0.75rem;font-weight:700;border:1px solid rgba(74,94,42,0.2)}
+.h2{font-family:'Caveat',cursive;font-size:clamp(2.2rem,4.5vw,3.2rem);font-weight:700;color:var(--brown);line-height:1.15;margin-bottom:0.85rem}
+.sub{color:var(--muted);font-size:0.95rem;max-width:500px;line-height:1.7;font-weight:400}
+
+/* ── DESTINATIONS ── */
+.destinations{background:var(--warm-white)}
+.dest-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem}
+.dest-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;gap:1.25rem}
+.dest-card{border-radius:var(--radius);overflow:hidden;position:relative;cursor:pointer}
+.dest-card:first-child{grid-row:span 2}
+.dest-bg{position:relative;width:100%;height:100%;min-height:200px;background-size:cover;background-position:center;transition:transform 0.55s var(--ease)}
+.dest-card:first-child .dest-bg{min-height:440px}
+.dest-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(30,50,10,0.78) 0%,rgba(30,50,10,0.1) 55%,transparent 100%)}
+.dest-info{position:absolute;bottom:0;left:0;right:0;padding:1.2rem 1.4rem}
+.dest-info h3{font-family:'Caveat',cursive;font-size:1.65rem;color:#fff;font-weight:700;line-height:1}
+.dest-info p{font-size:0.72rem;color:rgba(255,255,255,0.65);text-transform:uppercase;letter-spacing:0.12em;margin-top:2px;font-weight:600}
+.dest-card:hover .dest-bg{transform:scale(1.04)}
+.bg1{background-image:url('https://images.unsplash.com/photo-1573843981267-be1ceee3401f?w=700&q=80')}
+.bg2{background-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&q=80')}
+.bg3{background-image:url('https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=500&q=80')}
+.bg4{background-image:url('https://images.unsplash.com/photo-1526392060635-9d6019884377?w=500&q=80')}
+.bg5{background-image:url('https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=500&q=80')}
+
+/* ── OFFERS ── */
+.offers{background:var(--sand)}
+.offers-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem}
+.offers-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.offer-card{background:var(--warm-white);border-radius:var(--radius);overflow:hidden;border:1.5px solid rgba(74,94,42,0.1);transition:transform var(--ease),box-shadow var(--ease)}
+.offer-card:hover{transform:translateY(-5px);box-shadow:0 14px 44px rgba(60,90,20,0.13)}
+.offer-img{height:195px;background-size:cover;background-position:center}
+.offer-body{padding:1.25rem}
+.offer-pill{font-size:0.68rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;background:rgba(123,196,216,0.2);color:#3A7A90;border:1px solid rgba(123,196,216,0.4);padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:0.75rem}
+.offer-card h3{font-family:'Caveat',cursive;font-size:1.45rem;color:var(--brown);margin-bottom:0.4rem;font-weight:700}
+.offer-card p{font-size:0.83rem;color:var(--muted);line-height:1.65;margin-bottom:1rem}
+.offer-footer{display:flex;justify-content:space-between;align-items:center;padding-top:1rem;border-top:1.5px dashed rgba(74,94,42,0.18)}
+.offer-price{font-family:'Caveat',cursive;font-size:1.6rem;color:var(--olive);font-weight:700}
+.offer-price span{font-size:0.75rem;color:var(--muted);font-family:'Nunito',sans-serif;font-weight:400}
+.offer-link{font-size:0.78rem;color:var(--olive);font-weight:700;text-decoration:none;border:1.5px solid var(--olive);padding:0.38rem 1rem;border-radius:20px;transition:all var(--ease)}
+.offer-link:hover{background:var(--olive);color:#fff}
+
+/* ── SURPRISE ME ── */
+.surprise{background:linear-gradient(160deg,#2B4016 0%,#3D5C1A 50%,#2B4016 100%);position:relative;overflow:hidden}
+.surprise::before{content:'';position:absolute;top:-150px;right:-150px;width:450px;height:450px;border-radius:50%;background:rgba(123,196,216,0.06)}
+.surprise::after{content:'';position:absolute;bottom:-100px;left:-100px;width:350px;height:350px;border-radius:50%;background:rgba(74,94,42,0.3)}
+.surprise .h2{color:#fff}
+.surprise .tag{background:rgba(123,196,216,0.18);color:var(--sky-light);border-color:rgba(123,196,216,0.35)}
+.surprise .sub{color:rgba(255,255,255,0.55)}
+.surprise-header{text-align:center;margin-bottom:3rem;position:relative;z-index:1}
+
+.wizard{max-width:720px;margin:0 auto;position:relative;z-index:1}
+.progress-bar{display:flex;gap:6px;margin-bottom:2.5rem;justify-content:center}
+.pip{height:6px;border-radius:4px;background:rgba(255,255,255,0.18);transition:all var(--ease);flex:1;max-width:80px}
+.pip.on{background:var(--sky)}
+.pip.done{background:rgba(123,196,216,0.5)}
+
+.step{display:none}
+.step.active{display:block}
+.step-q{font-family:'Caveat',cursive;font-size:2rem;color:#fff;font-weight:700;text-align:center;margin-bottom:0.35rem}
+.step-hint{font-size:0.83rem;color:rgba(255,255,255,0.5);text-align:center;margin-bottom:1.75rem;font-weight:400}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0.9rem;margin-bottom:1.5rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0.9rem;margin-bottom:1.5rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:0.9rem;margin-bottom:1.5rem}
+
+.pick{background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.14);border-radius:14px;padding:1.15rem 0.75rem;cursor:pointer;text-align:center;transition:all var(--ease);color:#fff;font-family:'Nunito',sans-serif}
+.pick:hover{background:rgba(255,255,255,0.13);border-color:rgba(123,196,216,0.5)}
+.pick.on{background:rgba(123,196,216,0.18);border-color:var(--sky);box-shadow:0 0 0 2px rgba(123,196,216,0.25)}
+.pick .ico{font-size:1.9rem;display:block;margin-bottom:0.5rem}
+.pick .lbl{font-size:0.85rem;font-weight:700;display:block}
+.pick .sub2{font-size:0.7rem;color:rgba(255,255,255,0.45);display:block;margin-top:2px}
+
+.pax-row{display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-bottom:1.5rem}
+.pax-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.3);background:transparent;color:#fff;font-size:1.5rem;cursor:pointer;transition:all var(--ease);display:flex;align-items:center;justify-content:center;line-height:1}
+.pax-btn:hover{background:rgba(123,196,216,0.2);border-color:var(--sky)}
+.pax-n{font-family:'Caveat',cursive;font-size:3.5rem;color:#fff;min-width:64px;text-align:center}
+
+.slider-wrap{margin-bottom:1.5rem;text-align:center}
+.slider-wrap label{font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.45);font-weight:600;display:block;margin-bottom:0.5rem}
+.budget-val{font-family:'Caveat',cursive;font-size:2.8rem;color:var(--sky);display:block;margin-bottom:0.6rem}
+input[type=range]{width:100%;accent-color:var(--sky);cursor:pointer;height:4px}
+.slider-ends{display:flex;justify-content:space-between;font-size:0.68rem;color:rgba(255,255,255,0.3);margin-top:5px;font-weight:600}
+
+/* Lead form */
+.lead-box{background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.12);border-radius:var(--radius);padding:2rem;margin-bottom:1.5rem}
+.lead-box p{font-size:0.83rem;color:rgba(255,255,255,0.5);text-align:center;margin-bottom:1.5rem}
+.trip-summary{background:rgba(123,196,216,0.1);border:1px solid rgba(123,196,216,0.25);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem}
+.trip-summary .ts-title{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.18em;color:rgba(255,255,255,0.38);font-weight:700;margin-bottom:0.75rem;display:block}
+.ts-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.65rem}
+.ts-item .k{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.38);font-weight:700;display:block}
+.ts-item .v{font-size:0.88rem;color:#fff;font-weight:600;display:block}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:0.9rem;margin-bottom:0.9rem}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.45);font-weight:700}
+.fg input,.fg select{background:rgba(255,255,255,0.09);border:1.5px solid rgba(255,255,255,0.16);border-radius:10px;padding:0.65rem 0.9rem;color:#fff;font-family:'Nunito',sans-serif;font-size:0.88rem;outline:none;transition:border-color var(--ease)}
+.fg input::placeholder{color:rgba(255,255,255,0.28)}
+.fg input:focus,.fg select:focus{border-color:var(--sky)}
+.fg select option{background:#2B4016}
+.consent-row{display:flex;align-items:flex-start;gap:10px;margin-top:1rem}
+.consent-row input{margin-top:3px;accent-color:var(--sky)}
+.consent-row label{font-size:0.76rem;color:rgba(255,255,255,0.4);line-height:1.5}
+
+.err{color:#F5C4C4;font-size:0.78rem;text-align:center;display:none;margin-top:6px;font-weight:600}
+.step-nav{display:flex;gap:0.85rem;justify-content:center;margin-top:1.25rem;flex-wrap:wrap}
+.btn-go{background:var(--sky);color:var(--brown);border:none;padding:0.9rem 2.2rem;border-radius:50px;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all var(--ease)}
+.btn-go:hover{background:var(--sky-light);transform:translateY(-2px)}
+.btn-prev{background:transparent;color:rgba(255,255,255,0.5);border:1.5px solid rgba(255,255,255,0.2);padding:0.9rem 1.6rem;border-radius:50px;font-family:'Nunito',sans-serif;font-size:0.88rem;cursor:pointer;transition:all var(--ease)}
+.btn-prev:hover{color:#fff;border-color:rgba(255,255,255,0.45)}
+
+/* Success */
+.success-wrap{text-align:center;padding:3rem 1rem}
+.success-ico{width:80px;height:80px;border-radius:50%;background:rgba(123,196,216,0.15);border:2px solid rgba(123,196,216,0.4);display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:2rem}
+.success-wrap h2{font-family:'Caveat',cursive;font-size:2.4rem;color:#fff;font-weight:700;margin-bottom:0.75rem}
+.success-wrap p{color:rgba(255,255,255,0.55);font-size:0.92rem;max-width:380px;margin:0 auto 2rem;line-height:1.7}
+
+/* ── TESTIMONIALS ── */
+.testimonials{background:var(--warm-white)}
+.test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2.5rem}
+.test-card{background:var(--cream);border-radius:var(--radius);padding:1.75rem;border:1.5px solid rgba(74,94,42,0.1);position:relative}
+.test-q{font-family:'Caveat',cursive;font-size:4rem;color:rgba(74,94,42,0.15);position:absolute;top:0.5rem;left:1.2rem;line-height:1}
+.stars{color:var(--sky);font-size:0.85rem;margin-bottom:0.9rem;padding-top:1.75rem}
+.test-card p{font-size:0.85rem;color:var(--muted);line-height:1.7;margin-bottom:1.25rem;font-style:italic}
+.test-author{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--olive);display:flex;align-items:center;justify-content:center;font-size:0.75rem;color:#fff;font-weight:700}
+.test-author div .name{display:block;font-size:0.84rem;font-weight:700;color:var(--brown)}
+.test-author div .loc{font-size:0.72rem;color:var(--muted)}
+
+/* ── FOOTER ── */
+footer{background:var(--brown);color:rgba(255,255,255,0.55);padding:4rem 5% 2rem}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.75rem}
+.footer-logo{height:44px;margin-bottom:1rem;filter:brightness(0) invert(1) opacity(0.85)}
+.footer-brand p{font-size:0.82rem;line-height:1.7;max-width:250px}
+.fcol h4{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.2em;color:rgba(255,255,255,0.7);margin-bottom:1.1rem;font-weight:700}
+.fcol ul{list-style:none}
+.fcol li{margin-bottom:0.55rem}
+.fcol a{text-decoration:none;font-size:0.82rem;color:rgba(255,255,255,0.45);transition:color var(--ease)}
+.fcol a:hover{color:var(--sky-light)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,0.08);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-bottom p{font-size:0.73rem;color:rgba(255,255,255,0.3)}
+
+/* ── KEYFRAMES ── */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bounce{0%,100%{opacity:0.4;transform:translateY(0)}50%{opacity:0.8;transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <img class="logo-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAB+AQIDASIAAhEBAxEB/8QAHQABAAIDAQEBAQAAAAAAAAAAAAYHBAUIAwIBCf/EAEQQAAEDAwEEBwQIAwcDBQAAAAECAwQABREGBxIhMRNBUWFxgZEIFCKhFSMyQlJyscEkYtEXM1NzgqLhNZKyFjZDdML/xAAbAQACAwEBAQAAAAAAAAAAAAAAAwECBAUGB//EADARAAICAQQABQIFAwUAAAAAAAECAAMRBBIhMQUTMkFRImFxgZGx8BShwQYjMzTh/9oADAMBAAIRAxEAPwDjKlKUQilKUQilKUQn6kFSglIJJOAB117SYkuLj3mK8zvcukbKc+tdCexJYrPcL3f7vNjtSJ0BtlEYOICuiDm/vKGev4AM9XHtrqS72m13iGuHdbdFnR1jdU2+0laSPA10KNAba9+7E5Gq8VGnt8vbnE/mhSunddezWmVtEhJ01IMHT00LclFQKzCKcfCnJyoKz8OTwwc8qlg9l/Z/7vuG4X8u7uN/3hvGe3HR/KqDQXEkY6jT4tpgAc9zjalWFtw2YT9ml/ZjOSPfbbMSpcOVubpVukbyFDqUMjuII8BXtZHRkYq3c312LaodDkGKUpVZeKVm2O3PXa8RLbH/ALyS6lsHsyeJ8hxq4dQbIrRIhE2OU7Gltpxuuq30OKA6+tJPdw7qzXaqulgrnuUaxVODKRpWVdYEu13B6BOYUzIZVurQrq/qO+vi3xXZ05mGwMuPLCE+daNwxn2lxzNtpPTcu/SDunoYrZw48RnyHaanE3Q1n+h3o8NtXvYTlDylkq3hyB6sHw66klogMWy3Mwo6QltpOM9p6yfGlsWXmFSOp1alJ/LnA+QrjW6t3bKnAEYFEodSSlRSoEKBwQeqvytvqqIpGq50VhtS1KkHcQkZJKjkADzqy4Ps37S5VuYlmPbI6nUhRjvSsOoz+IBJAPdmu5Sj2jKDMzW3V1etsSnaV1rsy9meywrc49rxYuc5w/AxFfWhpkfmGCpR8gKojb1oqNoPaNLstvD5ty20PxC7xO4ocRnrwrIz3U+zS2VoHaIp19N1hrQ8iQGlKVmmyKUpRCKUpRCKUpRCKUpRCKUpRCKUpRCKlGgdA6q1zMXH05a3JKWyA8+o7jLX5lnhnuHHuqL13x7ODdrb2MadNqS0ELj7z5QBkvZPSFXfvAjyFatJpxe+CZg8Q1baWvcoyTIT7OeyTWOzvUsq5XabbFw5kQsvMMOLUoKCgpKhlIHDBH+qr5pSu9VUtS7V6nlL73vfe/cUpSmxMrrbrs5c2k2e02pExuCmNP6d6QUbykt7igQkdZJKevqqm9oPsyqt0GC/pS5zri4qS2zLZeQnKUKUAXE4xwTzIPVxzwrqmlZrdLXaSWHM2Ua+6gBUPA9pXNn2IbMbdAainS8aWpCQFPSVKW4s9ZJz8hgVWftG7E9LW7RMzVWloX0ZJt4Dj8dtRLTzZUATgk7pGc5HDAPCukqhe3SbDg7INUuzloQ25bXmUbx5uLSUoA794iouoq8sjA6ltNq7xcp3E8zi/Yiwh7aDEKwD0TTixnt3cfvV7pcLGoFMK+xKY6RH50EBXyUj0Nc87K7ii2a7tr7qgltxwsqJ6t8bo+ZFdA6lSWmI1yR9qC+HVY/wzlK/9pJ8q+feJqfPGfcT014+uQLb9YG37UxqBhsB6MoNPkfebUeBPgeHnUE2UQ0v352WoZEZolP5lcP0zV565ipn6Nu0cgKCoi1J8QMg+oqo9j7YEKe7gZLiU+gP9atpridIy/HH6x2lORj4kxu7qmrc6W/71YDbf5lHdHzNe8dpDDDbLYwhtISnwAxWHM+vusSPzS0C+vy4J+ZPpWRcJTUGC9MfOG2UFavLqrPjgATZKumXhNo2oovYZD6YNwbeLZ+/0ZTkfKu79n+s7DrmwpvOn5KnmN7o3ELQUraXgEpUO3BHLI76/nVKeXKluyF8VurKz4k5qwNnNo2nW8rkaZlT7I0+BvrLxZSsdRKeZ8cV6rS61dEuHPE5HiOiXUgHOCJ3HfdQ2Gw9D9N3q323p1brXvUhDW+e7eIzWt1Yxoa9WdD+pvoKZb0fWIdmLbLae8KJwPI1yTddmGrL9NM+/wCqW5ktQwXHVOOqx2ZOOFa2TsavaATHukB3HIK3kk/I0xv9Q6ckjjH8+05yeFIMHzMH8JGtqyNLI1/dU6LWVWTpf4c8d3OBvBOeO7vZxnqqLVKL3oHVVpQp1+1uPNJGS5HPSAenH5VF6yC1LSWUj8p368BQAc4ilKVMvFKUohFKUohFKUohFKUohFKUohFWVsX2wX3Zu67FaZRcrO+vfdhOLKd1XWpCuO6SOfAg9lVy0w+6MtMuLH8qSa+/c5ece6v5/wAs1ZLTW25TgxdtSWrtcZE6jvPtV2sW0/Q+lZipxTw97eSlpB7fhyVDu4VNvZu2njXem3I16uEdWoo77hdJACCtokqSpCesAHd4cscedcSOR5Dad5xh1A7VIIpFkSIkhEmK+6w82reQ42spUk9oI4itieIWh9zHInPs8JoNZVBg/Pc/ptWFfLva7HbnLjeJ8eDEaGVuvuBKR68z3VwTH2s7TUspitayvKxyGXt9Z/1HJPrWivkzVd+f95vUi8XJ3qXJU44R4b2cVqfxVAOBzMCeCNn63GJbW0fb7dpO1SJftKOKRarWlTDLD2dyWlR+NS09W9gY6xgHnU9he1Xp5UJKpmlro3K3fiQ064WM9ypIOPKuVxbrgRkQZRH+Sr+lY60LbUULSpKhzBGCKwrrrQSQe51G8N0zqFI6lt7Rdt2tNa6hhu2IybLHhLLkWPDcKnCogjfWoD4jgkYxgAntrRah/tN1c02L/cZ85pB3kNyZICUnHPczjPfivHZddocdT1skdGy68reaewAVfyk/p51PnG7ik5ZksL/lcbI+YNcnV+IXhyp/vNlWlqrA2r1KeuWm75bU9LIgupQniVoIUB5jlV5bMNWxtVWL3GapJuDLfRyG1f8Ayp5b47c9ff41qvering2MSLb0ietUd0K+SsfvUXv1pCJH07ppTsG5x/rFNBBQVDrISRz+RrFa41K7X4PsZNtIcS2XN9rTU6I8oqcjR3G94nipISd1R7yMZ781UmyBQNuno6w8k+o/4rYs7WY8zTkyJdIDjdwcjLaS6yAW1qKSBkE5Tz76h2zu9xLRJmCc4UMOtZyBnKgeQ7zk1FOmsSqwMOeIvTqUJzLNt43nJM1fDpVYST1Np4D/9HzqE6muM3Vt2b03p5svo3suLHJZHWT1JHb/xWrv+qLjqB9FqtbLjLDqw2hpH23SeAB/pVv6IsVs0TZkMunpbnISFPltBW4s/hSBx3R/zUMP6Yb2GWPQjLrtowJ86E2eWnTjaJMhCJ1ywCXlpyls/yA8vHn4VNCQBknAFaN17Uc8kQ48a1Mnk7J+tdPghJ3R5qPhXn/6UiyiF3qfOuyue686UNA9zaMJ9c1zbGNjbrG5/X/yc8nJyxnvO1VYIjxYVcW3n/wDBjgvOf9qATXyze58s/wAFp6eUf4kopYT6ElX+2tnBgwoDQahQ48ZsfdabCB8qyaXuQdD9ZGRMKMbos70lENkfgQtTh9SE/pVMbfWrOzf4qIUdDc9bZXLUjgCD9nI/FwPHwqz9d6vt2lbcpx5aXZq0noIwPxKPaexPfXN92uEq63KRcJrhckPrK1q/Ydw5V1PDKHL+aeB+80adDndMWlKV3ZrilKUQilKUQilKUQilKUQipRs4tUK6XlwTUhxDDe+lo8lnOOPaBUXr2ivyIzofjOuNOJ5LQSCPOqWKWQgHEkS0r9rC12OSq3sRS843wWlvCUoPZntrXr1/IRGTJXYnksrOEuFZ3T4HFVwtSlqK1qKlE5JJySas3Ua2jsvYKUgJLLISOw5FYH09de0EZyZbJMx2dosR1XRzLWsNHgSlYV8iKXzTlovtpVd9PlCHQkqKEDCVkc0lP3VVXNWVspZei2ibOkktxlqBRvcBhIOVeH9KtdUtC76+D+8Ac8GTuwRNM6H0THu7zbZK2W1uv7gU66tQzuj14Dqx4mtI3tf97liPbdNSpK1Z3UBzKz5AGqjudyly8x1y33IjbilMtKWSlGT1DkKnXs+rbTq+ShSQVrhq3T2YUnNIs0apW1tv1GY2qCgs3M3b22Usuqad06424g4UlT+Ck9hG7Wfb9S6J1+oWu624RZjnBougBRP8jg6+48++q02qqSraDdylIADwB8QkZrVaXgzLlqCDEgoUp9bySkp+7g5Ku7HOmDRUmsWL9JxnOepPlLtyOJttoukn9J3hLAcU9EfBXHdIwSBzSe8V4WfWN7tqA0JAktDgEPjewO486sD2iZbHQWiBvpVISpbqh1hOAPmc+lfmktmliYsLF31VN3emQlfRqeDTbYVxAKuZPmKE1KHTq1wyT/eWS3CAtI8ztIdx9da0E9qXSP2rGnbRLg6gpiwo7CvxKJWR4cqnq9GbL5a0xYs+Kh9w4R0FyClE9gBURnyqA7S9CO6SLMpiUZUB9ZQlShhaFYzg9R4A8R2VFLaWx9u3B+8ut4Y4kNUXH3yrG844rOEjmSeoCpVqPZ/frFYG7xMSypo7vSoQolTW9y3uHbw4ddaHTz7MW/QJMjHQtSW1rz2BQJrpXWzDc/Rd1aG6tLkNxSDzBITkH1ANM1eqah0A6PcpbYUInP2z2/QNN38XSdb1zChBS1uqALaj97jz4ZHnVuW7apo9wlTnvURauKitjPzTmqLtdun3SUItuiPSnj9xpBJHeewd9T7T2yG9zCly7SWbc0eJQPrHPQcB61Gsq0zHda2D+P8AiRaqHljLNa2h6Mcxu31gZOPibWn9U1+u7QNHN53r9HOBn4UqV+gqCay2WWmz6Xl3OJcphfit9IQ9ulC8dXAAg+Zqo6y0aDT3jcjHH8+0WlKPyDOg7htX0lGB6B6VLV1dEyQD5qxUL1HtgukpCmbLDbgJPDpXD0jnkOQ+dbDSOzWxs2Fi8armbnTISvo1PBptsK4gKVzJ8xWzXozZfMUmLFuEZD7nBHQXIKUT3AkjPlVVGjqb0lse/tAeUp6zKTmy5M6UuVMfcffcOVuOKKlE+NebaFuOJbbSpa1EBKUjJJ7BUz2laDe0l0MpmV71BfX0aVKGFoVgnBHXwB4jsrT7P07+t7MkAH+Mb5/mrrrcjV706mkMCuRNVPhTLfJMadFfivgAlt5BQoA8uBrHq4PaItiiLZd0N/CN6O4oDl95Of8AdVP1Gmu86sPIrfeuYr93VbpVundHM44V+VaGyRpm56J1TaXmUuANh1OU5O8UKx6FAqb7fKTdiS7bRmVfSlKdLRSlKISXaG0zCvttmuyHXUvIUEN7p4J4Zye2oo82pl5bSxhaFFKh3ippskmdHdZUJR4PtBQHek/0JrR65h+5apmtgYStfSp8Fcf1zWVHbz2Qn7iWPU0lWtZ32IWzMSUsJUkRllScD4lEkcfOqpqypyhA2TtNr4KdZSEjtK1b36E1XVjO0feCytatCRbZFx2ZxIsVHSPdE2tKQeeDy9Kq+ro0nJZa0dBkPOJbabjjfUTgADnVdaxUKR8wWRiw6JiwWfpDUb7aUo49Dv4QPzHr8BWFrjVbU1j6JtHwQ08FrSN0LA5JA6k1Kde2WRf7exNtknpg0kqS0FZS4D1jvqrFoUhakLSUqScEEYINRpwLj5jnJHt8STxwJ81YOwP/AN8r/wDpufqmq+qf7BnEo12EqPFcVxI8eB/anaz/AIH/AAiLfQZu9UbNr5fNe3CSgtR4Dzgc94WrPAseTmUbCuOGnR6KNVrVjWVwDZRK3eJSh1J81f8ANW1fwYEB2/aWnCTb7jImOHcjYJDCE/mWr5Dn4CuKze2HlIbQpbigkJBJJOABU5a2j7FNnZtUCW3I1DdGt9+ShJxHQeoFQ+8B86kFn0fZ9I2YxoP1k8oBy5ICt5xX4UgD7o7PGsfTtn+jbKmO4mO5MUkOzXwN7pF8yfQYHd/xXgpa3VlZJJPM1lUVKkk+YkknqaTKqEUn2OVcMTSLFaRqrR8l5C0LO/JZcGepSeSvOupqmumNl+mdVxQi42xMaYlJamx/qXh2kDgfEdtKVOxdJPxiWLWXmYolkZMnKVn7Ld5Kol3izWm1d7Twz29tYenr5ctPXdq4W184fT9k9T7CxzQodrfqO/sNKV9JYsR4GJ2SnY7Y8CaaSdNpqoSrSTT2/n+h5RrTaVkIEW5yyP8AMcT9KVUl91LftWzfpG/zvi3eSGfLJwkdyQOzurTUrHsGyloBPkFUqm1e3GEb3Y5GYZeVHlstPR1bcONqCknyr3pSgAGEAUpSlUKUpSlEIpSlKIRSlKUQilKUQilKUQilKUQil//Z" alt="VRReisen logo">
+  <ul class="nav-links">
+    <li><a href="#destinations">Destinations</a></li>
+    <li><a href="#offers">Offers</a></li>
+    <li><a href="#surprise">Surprise Me</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact" class="nav-cta">Contact Us</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-leaves"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"><ellipse cx="200" cy="150" rx="180" ry="110" fill="#7BC4D8"/><ellipse cx="1300" cy="200" rx="140" ry="80" fill="#7BC4D8"/><path d="M100 800 Q300 600 500 750 Q700 900 900 700 Q1100 500 1300 680 Q1400 750 1440 700 L1440 900 L0 900Z" fill="#5C7A32" opacity="0.6"/><path d="M0 820 Q200 700 400 780 Q600 860 800 760 Q1000 660 1200 740 L1440 700 L1440 900 L0 900Z" fill="#3D5C1A" opacity="0.8"/></svg></div>
+  <div class="hero-badge"><span>🌿 Boutique Travel Agency</span></div>
+  <h1>Life's too short<br>for <em>ordinary</em> trips</h1>
+  <p>We craft journeys that feel like stories worth telling — tailored to who you are, not just where you want to go.</p>
+  <div class="hero-btns">
+    <a href="#offers" class="btn-sky">Explore Journeys</a>
+    <a href="#surprise" class="btn-ghost">✦ Surprise Me</a>
+  </div>
+  <div class="hero-scroll"><p>scroll</p><div class="scroll-dot"></div><div class="scroll-dot"></div><div class="scroll-dot"></div></div>
+</section>
+
+<!-- DESTINATIONS -->
+<section class="destinations" id="destinations">
+  <div class="dest-header">
+    <div><span class="tag">🌍 Our World</span><h2 class="h2">Where will your story<br>unfold?</h2></div>
+    <p class="sub">Hand-picked destinations for curious travellers who seek more than a postcard.</p>
+  </div>
+  <div class="dest-grid">
+    <div class="dest-card"><div class="dest-bg bg1"><div class="dest-overlay"></div><div class="dest-info"><h3>Maldives</h3><p>Indian Ocean · Overwater Villas</p></div></div></div>
+    <div class="dest-card"><div class="dest-bg bg2" style="min-height:200px"><div class="dest-overlay"></div><div class="dest-info"><h3>Tuscany</h3><p>Italy · Wine & Culture</p></div></div></div>
+    <div class="dest-card"><div class="dest-bg bg3" style="min-height:200px"><div class="dest-overlay"></div><div class="dest-info"><h3>Kyoto</h3><p>Japan · Ancient Traditions</p></div></div></div>
+    <div class="dest-card"><div class="dest-bg bg4" style="min-height:200px"><div class="dest-overlay"></div><div class="dest-info"><h3>Peru</h3><p>South America · Inca Trails</p></div></div></div>
+    <div class="dest-card"><div class="dest-bg bg5" style="min-height:200px"><div class="dest-overlay"></div><div class="dest-info"><h3>Norway</h3><p>Scandinavia · Northern Lights</p></div></div></div>
+  </div>
+</section>
+
+<!-- OFFERS -->
+<section class="offers" id="offers">
+  <div class="offers-header">
+    <div><span class="tag">🎒 Current Deals</span><h2 class="h2">Featured Journeys</h2></div>
+    <p class="sub">Our travel team updates these regularly — always fresh, always extraordinary.</p>
+  </div>
+  <div class="offers-grid">
+    <div class="offer-card">
+      <div class="offer-img" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&q=80')"></div>
+      <div class="offer-body"><span class="offer-pill">⏰ Early Bird</span><h3>Swiss Alps Winter Retreat</h3><p>7 nights in a private chalet — ski passes, gourmet dining & spa. Pure alpine bliss.</p><div class="offer-footer"><div class="offer-price">€3,290 <span>/ person</span></div><a href="#contact" class="offer-link">Book Now</a></div></div>
+    </div>
+    <div class="offer-card">
+      <div class="offer-img" style="background-image:url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=500&q=80')"></div>
+      <div class="offer-body"><span class="offer-pill">⭐ Bestseller</span><h3>Bali Spiritual Journey</h3><p>10 nights of temples, rice treks, cooking classes and barefoot beach evenings.</p><div class="offer-footer"><div class="offer-price">€2,490 <span>/ person</span></div><a href="#contact" class="offer-link">Book Now</a></div></div>
+    </div>
+    <div class="offer-card">
+      <div class="offer-img" style="background-image:url('https://images.unsplash.com/photo-1489392191049-fc10c97e64b6?w=500&q=80')"></div>
+      <div class="offer-body"><span class="offer-pill">✨ New</span><h3>Morocco Desert & Medinas</h3><p>8 nights from Marrakech to the Sahara — camels, riads & ancient souks.</p><div class="offer-footer"><div class="offer-price">€1,890 <span>/ person</span></div><a href="#contact" class="offer-link">Book Now</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SURPRISE ME -->
+<section class="surprise" id="surprise">
+  <div class="surprise-header">
+    <span class="tag">✦ Build Your Own Trip</span>
+    <h2 class="h2">Surprise Me</h2>
+    <p class="sub" style="margin:0 auto;max-width:460px">Tell us your dream — our travel experts will design something extraordinary, just for you.</p>
+  </div>
+  <div class="wizard">
+    <div class="progress-bar" id="pbar"><div class="pip on"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div><div class="pip"></div></div>
+
+    <!-- S1 Destination -->
+    <div class="step active" id="s1">
+      <p class="step-q">What kind of escape calls to you?</p><p class="step-hint">Select all that apply</p>
+      <div class="grid3">
+        <button class="pick" onclick="tog(this,'dest','Beach & Islands')"><span class="ico">🏖️</span><span class="lbl">Beach & Islands</span><span class="sub2">Sun, sea & sand</span></button>
+        <button class="pick" onclick="tog(this,'dest','Mountains')"><span class="ico">🏔️</span><span class="lbl">Mountains</span><span class="sub2">Peaks & fresh air</span></button>
+        <button class="pick" onclick="tog(this,'dest','City & Culture')"><span class="ico">🏛️</span><span class="lbl">City & Culture</span><span class="sub2">Art, food & history</span></button>
+        <button class="pick" onclick="tog(this,'dest','Jungle & Wildlife')"><span class="ico">🌿</span><span class="lbl">Jungle & Wildlife</span><span class="sub2">Raw nature</span></button>
+        <button class="pick" onclick="tog(this,'dest','Desert & Dunes')"><span class="ico">🏜️</span><span class="lbl">Desert & Dunes</span><span class="sub2">Vast landscapes</span></button>
+        <button class="pick" onclick="tog(this,'dest','Arctic & Northern Lights')"><span class="ico">❄️</span><span class="lbl">Arctic & Lights</span><span class="sub2">Polar wonder</span></button>
+      </div>
+      <p class="err" id="e1">Please choose at least one type</p>
+      <div class="step-nav"><button class="btn-go" onclick="nxt(1,['dest'])">Next →</button></div>
+    </div>
+
+    <!-- S2 Style -->
+    <div class="step" id="s2">
+      <p class="step-q">What's your travel style?</p><p class="step-hint">Pick the one that feels most like you</p>
+      <div class="grid2">
+        <button class="pick" onclick="solo(this,'style','Luxury & Refined')"><span class="ico">✨</span><span class="lbl">Luxury & Refined</span><span class="sub2">5-star, private, curated</span></button>
+        <button class="pick" onclick="solo(this,'style','Family Adventure')"><span class="ico">👨‍👩‍👧‍👦</span><span class="lbl">Family Adventure</span><span class="sub2">Fun for everyone</span></button>
+        <button class="pick" onclick="solo(this,'style','Romantic Escape')"><span class="ico">💑</span><span class="lbl">Romantic Escape</span><span class="sub2">Just the two of you</span></button>
+        <button class="pick" onclick="solo(this,'style','Solo Explorer')"><span class="ico">🧭</span><span class="lbl">Solo Explorer</span><span class="sub2">Freedom & flexibility</span></button>
+      </div>
+      <p class="err" id="e2">Please choose a travel style</p>
+      <div class="step-nav"><button class="btn-prev" onclick="prv(2)">← Back</button><button class="btn-go" onclick="nxt(2,['style'])">Next →</button></div>
+    </div>
+
+    <!-- S3 Activities + Budget + Pax -->
+    <div class="step" id="s3">
+      <p class="step-q">Activities, guests & budget</p><p class="step-hint">Fine-tune your perfect trip</p>
+      <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.15em;color:rgba(255,255,255,0.35);text-align:center;margin-bottom:0.75rem;font-weight:700">What do you love doing?</p>
+      <div class="grid3">
+        <button class="pick" onclick="tog(this,'act','Diving & Snorkelling')"><span class="ico">🤿</span><span class="lbl">Diving</span></button>
+        <button class="pick" onclick="tog(this,'act','Hiking & Trekking')"><span class="ico">🥾</span><span class="lbl">Hiking</span></button>
+        <button class="pick" onclick="tog(this,'act','Food & Wine')"><span class="ico">🍷</span><span class="lbl">Food & Wine</span></button>
+        <button class="pick" onclick="tog(this,'act','Spa & Wellness')"><span class="ico">🧘</span><span class="lbl">Wellness</span></button>
+        <button class="pick" onclick="tog(this,'act','Culture & History')"><span class="ico">🗿</span><span class="lbl">Culture</span></button>
+        <button class="pick" onclick="tog(this,'act','Photography')"><span class="ico">📸</span><span class="lbl">Photography</span></button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:0.5rem">
+        <div>
+          <p style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.12em;color:rgba(255,255,255,0.35);text-align:center;margin-bottom:0.75rem;font-weight:700">Travellers</p>
+          <div class="pax-row"><button class="pax-btn" onclick="chPax(-1)">−</button><span class="pax-n" id="paxN">2</span><button class="pax-btn" onclick="chPax(1)">+</button></div>
+        </div>
+        <div class="slider-wrap">
+          <label>Budget per person</label>
+          <span class="budget-val" id="budgetV">€3,000</span>
+          <input type="range" min="500" max="15000" step="500" value="3000" oninput="updBudget(this.value)">
+          <div class="slider-ends"><span>€500</span><span>€15k+</span></div>
+        </div>
+      </div>
+      <p class="err" id="e3">Please choose at least one activity</p>
+      <div class="step-nav"><button class="btn-prev" onclick="prv(3)">← Back</button><button class="btn-go" onclick="nxt(3,['act'])">Next →</button></div>
+    </div>
+
+    <!-- S4 Season -->
+    <div class="step" id="s4">
+      <p class="step-q">When are you dreaming of travelling?</p><p class="step-hint">Choose your preferred season</p>
+      <div class="grid4">
+        <button class="pick" onclick="solo(this,'season','Spring')"><span class="ico">🌸</span><span class="lbl">Spring</span><span class="sub2">Mar–May</span></button>
+        <button class="pick" onclick="solo(this,'season','Summer')"><span class="ico">☀️</span><span class="lbl">Summer</span><span class="sub2">Jun–Aug</span></button>
+        <button class="pick" onclick="solo(this,'season','Autumn')"><span class="ico">🍂</span><span class="lbl">Autumn</span><span class="sub2">Sep–Nov</span></button>
+        <button class="pick" onclick="solo(this,'season','Winter')"><span class="ico">❄️</span><span class="lbl">Winter</span><span class="sub2">Dec–Feb</span></button>
+      </div>
+      <p style="font-size:0.75rem;color:rgba(255,255,255,0.3);text-align:center;margin-top:-0.75rem;margin-bottom:1.25rem">Flexible? Just pick whatever feels right.</p>
+      <p class="err" id="e4">Please select a season</p>
+      <div class="step-nav"><button class="btn-prev" onclick="prv(4)">← Back</button><button class="btn-go" onclick="nxt(4,['season'])">Next →</button></div>
+    </div>
+
+    <!-- S5 Lead -->
+    <div class="step" id="s5">
+      <p class="step-q">Almost there...</p><p class="step-hint">Share your details — our experts will be in touch within 24 hours</p>
+      <div class="trip-summary">
+        <span class="ts-title">Your trip at a glance</span>
+        <div class="ts-grid">
+          <div class="ts-item"><span class="k">Destination type</span><span class="v" id="ts-dest">—</span></div>
+          <div class="ts-item"><span class="k">Travel style</span><span class="v" id="ts-style">—</span></div>
+          <div class="ts-item"><span class="k">Activities</span><span class="v" id="ts-act">—</span></div>
+          <div class="ts-item"><span class="k">Season</span><span class="v" id="ts-season">—</span></div>
+          <div class="ts-item"><span class="k">Travellers</span><span class="v" id="ts-pax">2</span></div>
+          <div class="ts-item"><span class="k">Budget / person</span><span class="v" id="ts-budget">€3,000</span></div>
+        </div>
+      </div>
+      <div class="lead-box">
+        <p>We'll never share your details. No spam, ever.</p>
+        <div class="frow"><div class="fg"><label>First name</label><input id="fn" type="text" placeholder="Anna"></div><div class="fg"><label>Last name</label><input id="ln" type="text" placeholder="Müller"></div></div>
+        <div class="frow"><div class="fg"><label>Email</label><input id="em" type="email" placeholder="anna@example.com"></div><div class="fg"><label>Phone</label><input id="ph" type="tel" placeholder="+49..."></div></div>
+        <div class="frow"><div class="fg"><label>Country</label><input id="co" type="text" placeholder="Germany"></div><div class="fg"><label>How did you find us?</label><select id="src"><option value="">Select...</option><option>Google</option><option>Instagram</option><option>Word of mouth</option><option>Travel fair</option><option>Other</option></select></div></div>
+        <div class="consent-row"><input type="checkbox" id="ck"><label for="ck">I agree to be contacted by VRReisen about my trip enquiry. My details will never be shared with third parties.</label></div>
+      </div>
+      <p class="err" id="e5">Please fill in your name, email and accept the terms</p>
+      <div class="step-nav"><button class="btn-prev" onclick="prv(5)">← Back</button><button class="btn-go" onclick="submit()">Send My Enquiry ✦</button></div>
+    </div>
+
+    <!-- Success -->
+    <div class="step" id="s-ok">
+      <div class="success-wrap">
+        <div class="success-ico">🌿</div>
+        <h2>Your journey begins here</h2>
+        <p>One of our travel experts will review your dream trip and reach out within 24 hours to start crafting something extraordinary for you.</p>
+        <button class="btn-go" onclick="reset()">Plan Another Trip</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="about">
+  <div style="text-align:center"><span class="tag">💬 Traveller Stories</span><h2 class="h2" style="text-align:center">Words from our guests</h2></div>
+  <div class="test-grid">
+    <div class="test-card"><div class="test-q">"</div><div class="stars">★★★★★</div><p>VRReisen arranged our honeymoon to the Maldives and it was flawlessly executed. Every single detail was perfect — from the seaplane to the private sunset dinner.</p><div class="test-author"><div class="avatar">LK</div><div><span class="name">Luisa & Klaus</span><span class="loc">Frankfurt, Germany</span></div></div></div>
+    <div class="test-card"><div class="test-q">"</div><div class="stars">★★★★★</div><p>The "Surprise Me" planner was a revelation. We said adventure and culture — they gave us Peru far beyond anything we could have imagined on our own.</p><div class="test-author"><div class="avatar">MV</div><div><span class="name">Marie V.</span><span class="loc">Brussels, Belgium</span></div></div></div>
+    <div class="test-card"><div class="test-q">"</div><div class="stars">★★★★★</div><p>As a solo traveller, safety and authenticity matter most to me. VRReisen's Japan itinerary balanced hidden gems with seamless logistics. Truly boutique.</p><div class="test-author"><div class="avatar">TN</div><div><span class="name">Thomas N.</span><span class="loc">Zürich, Switzerland</span></div></div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div class="footer-brand"><img class="footer-logo" src="data:image/jpeg;base64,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" alt="VRReisen"><p>Boutique travel experiences for those who seek more than a holiday — they seek transformation.</p></div>
+    <div class="fcol"><h4>Journeys</h4><ul><li><a href="#">Destinations</a></li><li><a href="#">Current Offers</a></li><li><a href="#">Surprise Me</a></li><li><a href="#">Private Groups</a></li></ul></div>
+    <div class="fcol"><h4>Company</h4><ul><li><a href="#">About VRReisen</a></li><li><a href="#">Our Team</a></li><li><a href="#">Sustainability</a></li><li><a href="#">Press</a></li></ul></div>
+    <div class="fcol"><h4>Contact</h4><ul><li><a href="#">hello@vrreisen.com</a></li><li><a href="#">+49 89 123 456</a></li><li><a href="#">Instagram</a></li><li><a href="#">Facebook</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><p>© 2026 VRReisen GmbH. All rights reserved.</p><p>Privacy Policy · Cookie Settings · Terms of Service</p></div>
+</footer>
+
+<script>
+const S={dest:[],style:'',act:[],season:'',pax:2,budget:3000};
+function tog(b,k,v){const i=S[k].indexOf(v);if(i>-1){S[k].splice(i,1);b.classList.remove('on')}else{S[k].push(v);b.classList.add('on')}}
+function solo(b,k,v){S[k]=v;b.closest('.grid2,.grid4,.grid3').querySelectorAll('.pick').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+function chPax(d){S.pax=Math.max(1,Math.min(20,S.pax+d));document.getElementById('paxN').textContent=S.pax}
+function updBudget(v){S.budget=parseInt(v);document.getElementById('budgetV').textContent='€'+parseInt(v).toLocaleString()+(parseInt(v)>=15000?'+':'')}
+function updPips(n){document.querySelectorAll('.pip').forEach((p,i)=>{p.className='pip';if(i+1===n)p.classList.add('on');else if(i+1<n)p.classList.add('done')})}
+function show(id){document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('surprise').scrollIntoView({behavior:'smooth',block:'start'})}
+function nxt(n,checks){document.getElementById('e'+n).style.display='none';for(const k of checks){if(Array.isArray(S[k])&&!S[k].length){document.getElementById('e'+n).style.display='block';return}if(!Array.isArray(S[k])&&!S[k]){document.getElementById('e'+n).style.display='block';return}}if(n===4){document.getElementById('ts-dest').textContent=S.dest.join(', ')||'—';document.getElementById('ts-style').textContent=S.style||'—';document.getElementById('ts-act').textContent=S.act.join(', ')||'—';document.getElementById('ts-season').textContent=S.season||'—';document.getElementById('ts-pax').textContent=S.pax+' traveller'+(S.pax>1?'s':'');document.getElementById('ts-budget').textContent='€'+S.budget.toLocaleString()+(S.budget>=15000?'+':'')+'/pp'}updPips(n+1);show('s'+(n+1))}
+function prv(n){updPips(n-1);show('s'+(n-1))}
+function submit(){const fn=document.getElementById('fn').value.trim(),em=document.getElementById('em').value.trim(),ck=document.getElementById('ck').checked;document.getElementById('e5').style.display='none';if(!fn||!em||!ck){document.getElementById('e5').style.display='block';return}show('s-ok')}
+function reset(){S.dest=[];S.style='';S.act=[];S.season='';S.pax=2;S.budget=3000;document.querySelectorAll('.pick').forEach(b=>b.classList.remove('on'));document.getElementById('paxN').textContent='2';document.getElementById('budgetV').textContent='€3,000';['fn','ln','em','ph','co'].forEach(id=>{document.getElementById(id).value=''});document.getElementById('ck').checked=false;document.getElementById('src').value='';updPips(1);show('s1')}
+</script>
+</body>
+</html>

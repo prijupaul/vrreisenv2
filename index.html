@@ -97,6 +97,19 @@ section{padding:5.5rem 5%}
 .offer-price span{font-size:0.75rem;color:var(--muted);font-family:'Nunito',sans-serif;font-weight:400}
 .offer-link{font-size:0.78rem;color:var(--olive);font-weight:700;text-decoration:none;border:1.5px solid var(--olive);padding:0.38rem 1rem;border-radius:20px;transition:all var(--ease)}
 .offer-link:hover{background:var(--olive);color:#fff}
+.offer-video{position:relative;padding-bottom:56.25%;height:0;overflow:hidden}
+.offer-video iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none}
+.carousel-outer{position:relative;overflow:hidden}
+.carousel-track{display:flex;gap:1.25rem;transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.carousel-track .offer-card{min-width:300px;flex:0 0 300px}
+.carousel-btn{position:absolute;top:50%;transform:translateY(-50%);background:var(--olive);color:#fff;border:none;cursor:pointer;width:40px;height:40px;border-radius:50%;font-size:1.4rem;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.2);transition:background var(--ease)}
+.carousel-btn:hover{background:#3a4a20}
+.carousel-btn.prev{left:0}
+.carousel-btn.next{right:0}
+.offers-section-block{background:var(--sand);padding:4rem 0}
+.offers-section-block+.offers-section-block{padding-top:0}
+.offers-block-inner{max-width:1100px;margin:0 auto;padding:0 2rem}
+.offers-section-title{font-family:'Caveat',cursive;font-size:2rem;color:var(--olive);margin-bottom:1.5rem}
 
 /* ── SURPRISE ME ── */
 .surprise{background:linear-gradient(160deg,#2B4016 0%,#3D5C1A 50%,#2B4016 100%);position:relative;overflow:hidden}
@@ -245,26 +258,7 @@ footer{background:var(--brown);color:rgba(255,255,255,0.55);padding:4rem 5% 2rem
 </section>
 
 <!-- OFFERS -->
-<section class="offers" id="offers">
-  <div class="offers-header">
-    <div><span class="tag">🎒 Current Deals</span><h2 class="h2">Featured Journeys</h2></div>
-    <p class="sub">Our travel team updates these regularly — always fresh, always extraordinary.</p>
-  </div>
-  <div class="offers-grid">
-    <div class="offer-card">
-      <div class="offer-img" style="background-image:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=500&q=80')"></div>
-      <div class="offer-body"><span class="offer-pill">⏰ Early Bird</span><h3>Swiss Alps Winter Retreat</h3><p>7 nights in a private chalet — ski passes, gourmet dining & spa. Pure alpine bliss.</p><div class="offer-footer"><div class="offer-price">€3,290 <span>/ person</span></div><a href="#contact" class="offer-link">Book Now</a></div></div>
-    </div>
-    <div class="offer-card">
-      <div class="offer-img" style="background-image:url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=500&q=80')"></div>
-      <div class="offer-body"><span class="offer-pill">⭐ Bestseller</span><h3>Bali Spiritual Journey</h3><p>10 nights of temples, rice treks, cooking classes and barefoot beach evenings.</p><div class="offer-footer"><div class="offer-price">€2,490 <span>/ person</span></div><a href="#contact" class="offer-link">Book Now</a></div></div>
-    </div>
-    <div class="offer-card">
-      <div class="offer-img" style="background-image:url('https://images.unsplash.com/photo-1489392191049-fc10c97e64b6?w=500&q=80')"></div>
-      <div class="offer-body"><span class="offer-pill">✨ New</span><h3>Morocco Desert & Medinas</h3><p>8 nights from Marrakech to the Sahara — camels, riads & ancient souks.</p><div class="offer-footer"><div class="offer-price">€1,890 <span>/ person</span></div><a href="#contact" class="offer-link">Book Now</a></div></div>
-    </div>
-  </div>
-</section>
+<div id="offers-root"></div>
 
 <!-- SURPRISE ME -->
 <section class="surprise" id="surprise">
@@ -416,6 +410,77 @@ function nxt(n,checks){document.getElementById('e'+n).style.display='none';for(c
 function prv(n){updPips(n-1);show('s'+(n-1))}
 function submit(){const fn=document.getElementById('fn').value.trim(),em=document.getElementById('em').value.trim(),ck=document.getElementById('ck').checked;document.getElementById('e5').style.display='none';if(!fn||!em||!ck){document.getElementById('e5').style.display='block';return}show('s-ok')}
 function reset(){S.dest=[];S.style='';S.act=[];S.season='';S.pax=2;S.budget=3000;document.querySelectorAll('.pick').forEach(b=>b.classList.remove('on'));document.getElementById('paxN').textContent='2';document.getElementById('budgetV').textContent='€3,000';['fn','ln','em','ph','co'].forEach(id=>{document.getElementById(id).value=''});document.getElementById('ck').checked=false;document.getElementById('src').value='';updPips(1);show('s1')}
+
+// ── Dynamic Offers (from backend API) ──
+(function loadOffers(){
+  const root=document.getElementById('offers-root');
+  if(!root)return;
+
+  function toEmbedUrl(url){
+    if(!url)return '';
+    const yt=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if(yt)return 'https://www.youtube.com/embed/'+yt[1];
+    const v=url.match(/vimeo\.com\/(\d+)/);
+    if(v)return 'https://player.vimeo.com/video/'+v[1];
+    return url;
+  }
+
+  function offerCardHTML(o){
+    let media='';
+    if(o.contentType==='VIDEO'&&o.videoUrl){
+      media='<div class="offer-video"><iframe src="'+toEmbedUrl(o.videoUrl)+'" allowfullscreen loading="lazy"></iframe></div>';
+    }else if((o.contentType==='IMAGE'||o.contentType==='TEXT_IMAGE')&&o.imageUrl){
+      media='<div class="offer-img" style="background-image:url(\''+o.imageUrl+'\')"></div>';
+    }
+    const badge=o.badge?'<span class="offer-pill">'+o.badge+'</span>':'';
+    const text=o.textContent?'<p>'+o.textContent+'</p>':'';
+    const price=o.price?'<div class="offer-price">€'+Number(o.price).toLocaleString('de-DE')+' <span>/ person</span></div>':'<div></div>';
+    const link=(o.clickAction==='EXTERNAL_URL'&&o.clickUrl)
+      ?'<a href="'+o.clickUrl+'" target="_blank" rel="noopener" class="offer-link">Explore</a>'
+      :'<a href="#contact" class="offer-link">Book Now</a>';
+    return '<div class="offer-card">'+media+'<div class="offer-body">'+badge+'<h3>'+o.title+'</h3>'+text+'<div class="offer-footer">'+price+link+'</div></div></div>';
+  }
+
+  function renderList(offers){
+    return '<div class="offers-grid">'+offers.map(offerCardHTML).join('')+'</div>';
+  }
+
+  function renderCarousel(offers,sectionId){
+    const cards=offers.map(offerCardHTML).join('');
+    return '<div class="carousel-outer" id="co-'+sectionId+'">'+
+      '<button class="carousel-btn prev" onclick="cMove(\''+sectionId+'\',-1)" aria-label="Previous">&#8249;</button>'+
+      '<div class="carousel-track" id="ct-'+sectionId+'">'+cards+'</div>'+
+      '<button class="carousel-btn next" onclick="cMove(\''+sectionId+'\',1)" aria-label="Next">&#8250;</button>'+
+      '</div>';
+  }
+
+  window.cMove=function(id,dir){
+    const track=document.getElementById('ct-'+id);
+    if(!track)return;
+    const cards=track.querySelectorAll('.offer-card');
+    if(!cards.length)return;
+    window._carousel=window._carousel||{};
+    window._carousel[id]=Math.max(0,Math.min(cards.length-1,(window._carousel[id]||0)+dir));
+    const gap=20,w=cards[0].offsetWidth+gap;
+    track.style.transform='translateX(-'+(window._carousel[id]*w)+'px)';
+  };
+
+  fetch('/api/v1/sections')
+    .then(function(r){return r.json();})
+    .then(function(data){
+      const sections=data.sections||[];
+      if(!sections.length){root.innerHTML='';return;}
+      root.innerHTML=sections.map(function(sec){
+        const body=sec.displayFormat==='CAROUSEL'
+          ?renderCarousel(sec.offers,sec.id)
+          :renderList(sec.offers);
+        return '<section class="offers-section-block" id="offers"><div class="offers-block-inner">'+
+          '<h2 class="offers-section-title">'+sec.title+'</h2>'+
+          (sec.offers.length?body:'')+'</div></section>';
+      }).join('');
+    })
+    .catch(function(){root.innerHTML='';});
+})();
 </script>
 </body>
 </html>

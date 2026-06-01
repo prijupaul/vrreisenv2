@@ -1,0 +1,62 @@
+<%- include('partials/head', { title: section ? 'Edit Section' : 'New Section' }) %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><%= section ? 'Edit Section' : 'New Section' %></h1>
+    <p class="page-sub">A section groups offers under a heading and defines the display layout.</p>
+  </div>
+  <a href="/admin" class="btn btn-ghost">← Back</a>
+</div>
+
+<div class="form-card">
+  <% if (error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <form action="<%= section ? `/admin/sections/${section.id}` : '/admin/sections' %>" method="POST">
+    <div class="form-group">
+      <label for="title">Section Title <span class="required">*</span></label>
+      <input type="text" id="title" name="title" value="<%= section?.title || '' %>"
+             placeholder="e.g. Featured Journeys, Summer Deals" required>
+      <p class="field-hint">This heading appears above the offers on the website.</p>
+    </div>
+
+    <div class="form-group">
+      <label>Display Format <span class="required">*</span></label>
+      <div class="radio-group">
+        <label class="radio-card">
+          <input type="radio" name="displayFormat" value="LIST"
+                 <%= (!section || section.displayFormat === 'LIST') ? 'checked' : '' %>>
+          <span class="radio-label">
+            <strong>List</strong>
+            <small>Offers in a responsive grid</small>
+          </span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="displayFormat" value="CAROUSEL"
+                 <%= (section?.displayFormat === 'CAROUSEL') ? 'checked' : '' %>>
+          <span class="radio-label">
+            <strong>Carousel</strong>
+            <small>Horizontal scroll with arrows</small>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group form-group-sm">
+      <label for="sortOrder">Sort Order</label>
+      <input type="number" id="sortOrder" name="sortOrder" value="<%= section?.sortOrder ?? 0 %>"
+             min="0" style="width:100px">
+      <p class="field-hint">Lower numbers appear first on the page.</p>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save as Draft</button>
+      <% if (section) { %>
+        <a href="/admin/sections/<%= section.id %>/preview" target="_blank" class="btn btn-ghost">Preview Section ↗</a>
+      <% } %>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/foot') %>

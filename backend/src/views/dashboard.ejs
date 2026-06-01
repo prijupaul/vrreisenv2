@@ -1,0 +1,114 @@
+<%- include('partials/head', { title: 'Dashboard' }) %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Sections & Offers</h1>
+    <p class="page-sub">Manage your travel content. Publish a section to make it live.</p>
+  </div>
+  <a href="/admin/sections/new" class="btn btn-primary">+ New Section</a>
+</div>
+
+<% if (sections.length === 0) { %>
+  <div class="empty-state">
+    <p>No sections yet. Create your first section to get started.</p>
+    <a href="/admin/sections/new" class="btn btn-primary">+ New Section</a>
+  </div>
+<% } %>
+
+<div class="sections-list" id="sections-list">
+  <% sections.forEach(section => { %>
+  <div class="section-card" data-id="<%= section.id %>">
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-meta">
+        <span class="drag-handle" title="Drag to reorder">⠿</span>
+        <span class="section-title"><%= section.title %></span>
+        <span class="badge badge-format"><%= section.displayFormat %></span>
+        <span class="badge badge-status badge-<%= section.status.toLowerCase() %>"><%= section.status %></span>
+        <span class="section-count"><%= section.offers.length %> offer<%= section.offers.length !== 1 ? 's' : '' %></span>
+      </div>
+      <div class="section-actions" onclick="event.stopPropagation()">
+        <a href="/admin/sections/<%= section.id %>/preview" target="_blank" class="btn btn-sm btn-ghost">Preview</a>
+        <a href="/admin/sections/<%= section.id %>/edit" class="btn btn-sm btn-outline">Edit</a>
+        <% if (section.status === 'PUBLISHED') { %>
+          <form action="/admin/sections/<%= section.id %>/unpublish" method="POST" style="display:inline">
+            <button class="btn btn-sm btn-warning">Unpublish</button>
+          </form>
+        <% } else { %>
+          <form action="/admin/sections/<%= section.id %>/publish" method="POST" style="display:inline">
+            <button class="btn btn-sm btn-success">Publish</button>
+          </form>
+        <% } %>
+        <form action="/admin/sections/<%= section.id %>/delete" method="POST" style="display:inline"
+              onsubmit="return confirm('Delete section and all its offers?')">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="section-body collapsed">
+      <div class="offers-table-wrap">
+        <table class="offers-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Title</th>
+              <th>Type</th>
+              <th>Click</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="offers-<%= section.id %>">
+            <% section.offers.forEach(offer => { %>
+            <tr data-id="<%= offer.id %>">
+              <td><span class="drag-handle">⠿</span></td>
+              <td><strong><%= offer.title %></strong><% if (offer.badge) { %> <span class="offer-badge-small"><%= offer.badge %></span><% } %></td>
+              <td><span class="badge badge-type"><%= offer.contentType.replace('_', '+') %></span></td>
+              <td><span class="badge badge-click"><%= offer.clickAction === 'CONTACT_FORM' ? 'Form' : 'URL' %></span></td>
+              <td><%= offer.price ? `€${offer.price}` : '—' %></td>
+              <td><span class="badge badge-status badge-<%= offer.status.toLowerCase() %>"><%= offer.status %></span></td>
+              <td class="offer-actions">
+                <a href="/admin/offers/<%= offer.id %>/preview" target="_blank" class="btn btn-xs btn-ghost">Preview</a>
+                <a href="/admin/offers/<%= offer.id %>/edit" class="btn btn-xs btn-outline">Edit</a>
+                <% if (offer.status === 'PUBLISHED') { %>
+                  <form action="/admin/offers/<%= offer.id %>/unpublish" method="POST" style="display:inline">
+                    <button class="btn btn-xs btn-warning">Unpublish</button>
+                  </form>
+                <% } else { %>
+                  <form action="/admin/offers/<%= offer.id %>/publish" method="POST" style="display:inline">
+                    <button class="btn btn-xs btn-success">Publish</button>
+                  </form>
+                <% } %>
+                <form action="/admin/offers/<%= offer.id %>/delete" method="POST" style="display:inline"
+                      onsubmit="return confirm('Delete this offer?')">
+                  <button class="btn btn-xs btn-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <div class="add-offer-row">
+        <a href="/admin/sections/<%= section.id %>/offers/new" class="btn btn-sm btn-outline">+ Add Offer</a>
+        <span class="preview-token-link">
+          Shareable preview:
+          <a href="/api/v1/preview/section/<%= section.previewToken %>" target="_blank" class="token-link">
+            /api/v1/preview/section/<%= section.previewToken.slice(0, 12) %>…
+          </a>
+        </span>
+      </div>
+    </div>
+  </div>
+  <% }) %>
+</div>
+
+<script>
+function toggleSection(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('collapsed');
+}
+</script>
+
+<%- include('partials/foot') %>

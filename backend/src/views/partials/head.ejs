@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> — VRReisen Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  <nav class="admin-nav">
+    <a href="/admin" class="nav-brand">VRReisen <span>Admin</span></a>
+    <div class="nav-right">
+      <a href="/" target="_blank" class="nav-link">View Site</a>
+      <form action="/admin/logout" method="POST" style="display:inline">
+        <button type="submit" class="btn btn-ghost btn-sm">Sign out</button>
+      </form>
+    </div>
+  </nav>
+  <main class="admin-main">

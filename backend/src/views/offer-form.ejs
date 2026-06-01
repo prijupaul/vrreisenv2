@@ -1,0 +1,188 @@
+<%- include('partials/head', { title: offer ? 'Edit Offer' : 'New Offer' }) %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><%= offer ? 'Edit Offer' : 'New Offer' %></h1>
+    <p class="page-sub">Section: <strong><%= section.title %></strong> (<%= section.displayFormat %>)</p>
+  </div>
+  <a href="/admin" class="btn btn-ghost">← Back</a>
+</div>
+
+<div class="form-card">
+  <% if (error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <form action="<%= offer ? `/admin/offers/${offer.id}` : `/admin/sections/${section.id}/offers` %>" method="POST">
+
+    <div class="form-row">
+      <div class="form-group form-group-flex">
+        <label for="title">Title <span class="required">*</span></label>
+        <input type="text" id="title" name="title" value="<%= offer?.title || '' %>"
+               placeholder="e.g. Swiss Alps Winter Retreat" required>
+      </div>
+      <div class="form-group form-group-sm">
+        <label for="badge">Badge</label>
+        <input type="text" id="badge" name="badge" value="<%= offer?.badge || '' %>"
+               placeholder="⭐ Bestseller">
+        <p class="field-hint">Optional label shown on the card.</p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Content Type <span class="required">*</span></label>
+      <div class="radio-group radio-group-4">
+        <% ['TEXT', 'IMAGE', 'TEXT_IMAGE', 'VIDEO'].forEach(type => { %>
+        <label class="radio-card">
+          <input type="radio" name="contentType" value="<%= type %>" data-content-type
+                 <%= (offer?.contentType === type || (!offer && type === 'TEXT')) ? 'checked' : '' %>>
+          <span class="radio-label">
+            <strong><%= type.replace('_', ' + ') %></strong>
+          </span>
+        </label>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Text fields (TEXT, TEXT_IMAGE) -->
+    <div class="form-group content-field" data-show-for="TEXT TEXT_IMAGE">
+      <label for="textContent">Text Content</label>
+      <textarea id="textContent" name="textContent" rows="4"
+                placeholder="Describe the offer…"><%= offer?.textContent || '' %></textarea>
+    </div>
+
+    <!-- Image fields (IMAGE, TEXT_IMAGE) -->
+    <div class="form-group content-field" data-show-for="IMAGE TEXT_IMAGE">
+      <label>Image</label>
+      <% if (offer?.imageUrl) { %>
+        <div class="current-image">
+          <img src="<%= offer.imageUrl %>" alt="Current image" class="img-preview">
+          <p class="field-hint">Upload a new image to replace.</p>
+        </div>
+      <% } %>
+      <div class="upload-area" id="upload-area">
+        <input type="file" id="imageFile" accept="image/*" style="display:none">
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('imageFile').click()">
+          Choose image
+        </button>
+        <span id="upload-status" class="upload-status"></span>
+      </div>
+      <input type="hidden" id="imageUrl" name="imageUrl" value="<%= offer?.imageUrl || '' %>">
+      <div class="form-group" style="margin-top:.5rem">
+        <label for="imageAlt">Alt text</label>
+        <input type="text" id="imageAlt" name="imageAlt" value="<%= offer?.imageAlt || '' %>"
+               placeholder="Describe the image for accessibility">
+      </div>
+    </div>
+
+    <!-- Video field (VIDEO) -->
+    <div class="form-group content-field" data-show-for="VIDEO">
+      <label for="videoUrl">Video URL</label>
+      <input type="url" id="videoUrl" name="videoUrl" value="<%= offer?.videoUrl || '' %>"
+             placeholder="https://www.youtube.com/watch?v=...">
+      <p class="field-hint">YouTube or Vimeo URL. Will be embedded in the offer card.</p>
+    </div>
+
+    <hr class="form-divider">
+
+    <div class="form-row">
+      <div class="form-group form-group-sm">
+        <label for="price">Price (€)</label>
+        <input type="number" id="price" name="price" value="<%= offer?.price || '' %>"
+               min="0" placeholder="e.g. 2490">
+      </div>
+      <div class="form-group form-group-sm">
+        <label for="sortOrder">Sort Order</label>
+        <input type="number" id="sortOrder" name="sortOrder" value="<%= offer?.sortOrder ?? 0 %>" min="0">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>On Click <span class="required">*</span></label>
+      <div class="radio-group">
+        <label class="radio-card">
+          <input type="radio" name="clickAction" value="CONTACT_FORM" id="click-form"
+                 <%= (!offer || offer.clickAction === 'CONTACT_FORM') ? 'checked' : '' %>>
+          <span class="radio-label">
+            <strong>Open contact form</strong>
+            <small>Scrolls to the Get in Touch section</small>
+          </span>
+        </label>
+        <label class="radio-card">
+          <input type="radio" name="clickAction" value="EXTERNAL_URL" id="click-url"
+                 <%= (offer?.clickAction === 'EXTERNAL_URL') ? 'checked' : '' %>>
+          <span class="radio-label">
+            <strong>Link to a page</strong>
+            <small>Opens a URL in a new tab</small>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group" id="clickUrlGroup" style="display:<%= offer?.clickAction === 'EXTERNAL_URL' ? 'block' : 'none' %>">
+      <label for="clickUrl">Destination URL</label>
+      <input type="url" id="clickUrl" name="clickUrl" value="<%= offer?.clickUrl || '' %>"
+             placeholder="https://...">
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save as Draft</button>
+      <% if (offer) { %>
+        <a href="/admin/offers/<%= offer.id %>/preview" target="_blank" class="btn btn-ghost">Preview Offer ↗</a>
+      <% } %>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  const radios = document.querySelectorAll('[data-content-type]');
+  const fields = document.querySelectorAll('.content-field');
+
+  function updateFields() {
+    const selected = document.querySelector('[data-content-type]:checked')?.value || 'TEXT';
+    fields.forEach(f => {
+      const showFor = f.dataset.showFor.split(' ');
+      f.style.display = showFor.includes(selected) ? 'block' : 'none';
+    });
+  }
+
+  radios.forEach(r => r.addEventListener('change', updateFields));
+  updateFields();
+
+  // Click action toggle
+  document.querySelectorAll('[name="clickAction"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.getElementById('clickUrlGroup').style.display =
+        document.getElementById('click-url').checked ? 'block' : 'none';
+    });
+  });
+
+  // Image upload to /admin/upload
+  document.getElementById('imageFile')?.addEventListener('change', async function () {
+    const file = this.files[0];
+    if (!file) return;
+    const status = document.getElementById('upload-status');
+    status.textContent = 'Uploading…';
+    const fd = new FormData();
+    fd.append('image', file);
+    try {
+      const r = await fetch('/admin/upload', { method: 'POST', body: fd });
+      const data = await r.json();
+      if (data.url) {
+        document.getElementById('imageUrl').value = data.url;
+        status.textContent = '✓ Uploaded';
+        status.style.color = 'var(--olive)';
+      } else {
+        status.textContent = data.error || 'Upload failed';
+        status.style.color = 'var(--red)';
+      }
+    } catch {
+      status.textContent = 'Upload failed — check S3 config';
+      status.style.color = 'var(--red)';
+    }
+  });
+})();
+</script>
+
+<%- include('partials/foot') %>

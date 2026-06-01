@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Section {
+  id            String        @id @default(cuid())
+  title         String
+  status        Status        @default(DRAFT)
+  displayFormat DisplayFormat @default(LIST)
+  sortOrder     Int           @default(0)
+  previewToken  String        @unique @default(cuid())
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  offers        Offer[]
+}
+
+model Offer {
+  id          String      @id @default(cuid())
+  sectionId   String
+  section     Section     @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  title       String
+  badge       String?
+  status      Status      @default(DRAFT)
+
+  contentType ContentType
+  textContent String?
+  imageUrl    String?
+  imageAlt    String?
+  videoUrl    String?
+
+  clickAction ClickAction
+  clickUrl    String?
+
+  price       Int?
+  currency    String      @default("EUR")
+  sortOrder   Int         @default(0)
+
+  previewToken String     @unique @default(cuid())
+  publishedAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+enum Status {
+  DRAFT
+  PUBLISHED
+}
+
+enum ContentType {
+  TEXT
+  IMAGE
+  TEXT_IMAGE
+  VIDEO
+}
+
+enum DisplayFormat {
+  LIST
+  CAROUSEL
+}
+
+enum ClickAction {
+  CONTACT_FORM
+  EXTERNAL_URL
+}

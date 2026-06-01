@@ -1,0 +1,31 @@
+<div class="offer-card">
+  <% if (offer.contentType === 'VIDEO' && offer.videoUrl) { %>
+    <div class="offer-video">
+      <iframe src="<%= toEmbedUrl(offer.videoUrl) %>" allowfullscreen loading="lazy"></iframe>
+    </div>
+  <% } else if ((offer.contentType === 'IMAGE' || offer.contentType === 'TEXT_IMAGE') && offer.imageUrl) { %>
+    <div class="offer-img" style="background-image:url('<%= offer.imageUrl %>')"
+         role="img" aria-label="<%= offer.imageAlt || offer.title %>"></div>
+  <% } else { %>
+    <div class="offer-img-placeholder">✈</div>
+  <% } %>
+
+  <div class="offer-body">
+    <% if (offer.badge) { %><span class="offer-pill"><%= offer.badge %></span><% } %>
+    <h3><%= offer.title %></h3>
+    <% if (offer.textContent) { %><p><%= offer.textContent %></p><% } %>
+    <div class="offer-footer">
+      <div class="offer-price">
+        <% if (offer.price) { %>
+          <%= offer.currency === 'EUR' ? '€' : offer.currency %><%= offer.price.toLocaleString('de-DE') %>
+          <span>/ person</span>
+        <% } %>
+      </div>
+      <% if (offer.clickAction === 'EXTERNAL_URL' && offer.clickUrl) { %>
+        <a href="<%= offer.clickUrl %>" target="_blank" rel="noopener" class="offer-link">Explore</a>
+      <% } else { %>
+        <a href="#contact" class="offer-link">Book Now</a>
+      <% } %>
+    </div>
+  </div>
+</div>
